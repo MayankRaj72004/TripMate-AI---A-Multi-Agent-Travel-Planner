@@ -55,11 +55,11 @@ resource "aws_security_group" "nagios" {
   }
 
   ingress {
-    description = "Nagios web dashboard only from the administrator IP."
+    description = "Nagios web dashboard protected by Digest auth for demo access."
     from_port   = 80
     to_port     = 80
     protocol    = "tcp"
-    cidr_blocks = [var.admin_cidr]
+    cidr_blocks = ["0.0.0.0/0"]
   }
 
   egress {
