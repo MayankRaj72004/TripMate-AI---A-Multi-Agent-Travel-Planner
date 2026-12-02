@@ -1,0 +1,5 @@
+---
+# Run both playbooks in sequence with:
+# ansible-playbook playbooks/site.yml --ask-vault-pass
+- import_playbook: deploy_app.yml
+- import_playbook: install_nagios.yml

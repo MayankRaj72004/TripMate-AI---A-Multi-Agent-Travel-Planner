@@ -1,0 +1,79 @@
+---
+- name: Configure Docker and deploy TripMate on the application EC2 instance
+  hosts: app
+  become: true
+  gather_facts: true
+  vars_files:
+    - ../group_vars/all/vault.yml
+  vars:
+    tripmate_repo: "https://github.com/MayankRaj72004/TripMate-AI---A-Multi-Agent-Travel-Planner.git"
+    tripmate_dir: "/opt/tripmate/app"
+
+  tasks:
+    - name: Install Docker, Compose plugin, Git and curl
+      ansible.builtin.apt:
+        name:
+          - docker.io
+          - docker-compose-v2
+          - git
+          - curl
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Enable and start Docker
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Create parent directory for the project
+      ansible.builtin.file:
+        path: /opt/tripmate
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Clone or update TripMate repository
+      ansible.builtin.git:
+        repo: "{{ tripmate_repo }}"
+        dest: "{{ tripmate_dir }}"
+        version: main
+        update: true
+
+    - name: Install runtime environment variables securely
+      ansible.builtin.template:
+        src: ../templates/backend.env.j2
+        dest: "{{ tripmate_dir }}/Backend/.env"
+        owner: root
+        group: root
+        mode: "0600"
+      no_log: true
+
+    - name: Build and start TripMate using Docker Compose
+      ansible.builtin.command:
+        cmd: docker compose up -d --build
+        chdir: "{{ tripmate_dir }}"
+      register: compose_result
+      changed_when: >-
+        'Creating' in compose_result.stdout or
+        'Recreating' in compose_result.stdout or
+        'Building' in compose_result.stdout or
+        'Started' in compose_result.stdout or
+        'Built' in compose_result.stdout
+
+    - name: Wait until the FastAPI health endpoint returns HTTP 200
+      ansible.builtin.uri:
+        url: http://127.0.0.1:8000/health
+        method: GET
+        status_code: 200
+        return_content: true
+      register: health_result
+      retries: 18
+      delay: 10
+      until: health_result.status == 200
+
+    - name: Display application health response
+      ansible.builtin.debug:
+        var: health_result.json

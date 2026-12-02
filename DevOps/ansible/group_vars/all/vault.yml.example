@@ -1,0 +1,9 @@
+# Copy this file to vault.yml, replace the placeholders, then encrypt it:
+# ansible-vault encrypt group_vars/all/vault.yml
+# Never commit an unencrypted vault.yml.
+groq_api_key: "REPLACE_WITH_GROQ_API_KEY"
+tavily_api_key: "REPLACE_WITH_TAVILY_API_KEY"
+aviationstack_api_key: "REPLACE_WITH_AVIATIONSTACK_API_KEY"
+render_database_url: "REPLACE_WITH_RENDER_EXTERNAL_DATABASE_URL"
+default_origin_iata: "DEL"
+nagios_web_password: "CHOOSE_A_LONG_UNIQUE_PASSWORD"

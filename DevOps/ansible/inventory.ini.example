@@ -1,0 +1,8 @@
+[app]
+tripmate_app ansible_host=REPLACE_WITH_APP_ELASTIC_IP ansible_user=ubuntu ansible_ssh_private_key_file=~/.ssh/tripmate-aws
+
+[nagios]
+tripmate_nagios ansible_host=REPLACE_WITH_NAGIOS_PUBLIC_IP ansible_user=ubuntu ansible_ssh_private_key_file=~/.ssh/tripmate-aws
+
+[all:vars]
+ansible_python_interpreter=/usr/bin/python3

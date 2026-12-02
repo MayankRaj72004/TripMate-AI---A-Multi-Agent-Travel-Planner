@@ -1,0 +1,30 @@
+# Nagios host and service checks for the TripMate EC2 application server.
+
+define host {
+    use                     generic-host
+    host_name               tripmate-app
+    alias                   TripMate AI application server
+    address                 {{ hostvars['tripmate_app']['ansible_host'] }}
+    check_command           check-host-alive
+    max_check_attempts      3
+    check_interval          1
+    retry_interval          1
+}
+
+define service {
+    use                     generic-service
+    host_name               tripmate-app
+    service_description     TripMate API health endpoint
+    check_command           check_http!-p 8000 -u /health
+    check_interval          1
+    retry_interval          1
+}
+
+define service {
+    use                     generic-service
+    host_name               tripmate-app
+    service_description     TripMate API TCP port 8000
+    check_command           check_tcp!8000
+    check_interval          1
+    retry_interval          1
+}

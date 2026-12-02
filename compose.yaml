@@ -1,0 +1,13 @@
+services:
+  tripmate-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: tripmate-api:latest
+    container_name: tripmate-api
+    restart: unless-stopped
+    env_file:
+      - ./Backend/.env
+    ports:
+      - "8000:8000"
+    init: true
