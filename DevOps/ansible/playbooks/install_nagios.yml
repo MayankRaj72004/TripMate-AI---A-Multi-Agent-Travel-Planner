@@ -29,23 +29,25 @@
       notify: Restart Nagios
 
     - name: Create or update the Nagios Digest web login
-      ansible.builtin.command:
-        argv:
-          - htdigest
-          - -i
-          - -c
-          - /etc/nagios4/htdigest.users
-          - Nagios4
-          - nagiosadmin
-        stdin: "{{ nagios_web_password }}"
-      no_log: true
-
-    - name: Set permissions on the Nagios Digest password file
-      ansible.builtin.file:
-        path: /etc/nagios4/htdigest.users
+      ansible.builtin.copy:
+        content: "nagiosadmin:Nagios4:{{ ('nagiosadmin:Nagios4:' ~ nagios_web_password) | hash('md5') }}\n"
+        dest: /etc/nagios4/htdigest.users
         owner: root
         group: www-data
         mode: "0640"
+      no_log: true
+
+    - name: Enable required Apache modules for Nagios CGI and Digest auth
+      ansible.builtin.command: a2enmod cgi auth_digest
+      register: a2enmod_result
+      changed_when: "'Enabling module' in a2enmod_result.stdout"
+      notify: Restart Apache
+
+    - name: Disable default nagios4-cgi conf to avoid duplicate config rules
+      ansible.builtin.command: a2disconf nagios4-cgi
+      args:
+        removes: /etc/apache2/conf-enabled/nagios4-cgi.conf
+      notify: Restart Apache
 
     - name: Copy the packaged Nagios Apache configuration into sites-available
       ansible.builtin.copy:
@@ -59,7 +61,7 @@
     - name: Remove the default private-network-only Apache restriction
       ansible.builtin.replace:
         path: /etc/apache2/sites-available/nagios4.conf
-        regexp: '^\s*Require ip .*$'
+        regexp: '^\s*Require\s+ip\s+.*$'
         replace: '# Require ip rule disabled; access is restricted by AWS security group and Digest auth.'
       notify: Restart Apache
 

@@ -4,7 +4,7 @@ resource "aws_security_group" "app" {
   vpc_id      = aws_vpc.tripmate.id
 
   ingress {
-    description = "SSH only from the administrator's IP."
+    description = "SSH only from the administrator IP."
     from_port   = 22
     to_port     = 22
     protocol    = "tcp"
@@ -47,7 +47,7 @@ resource "aws_security_group" "nagios" {
   vpc_id      = aws_vpc.tripmate.id
 
   ingress {
-    description = "SSH only from the administrator's IP."
+    description = "SSH only from the administrator IP."
     from_port   = 22
     to_port     = 22
     protocol    = "tcp"
@@ -55,7 +55,7 @@ resource "aws_security_group" "nagios" {
   }
 
   ingress {
-    description = "Nagios web dashboard only from the administrator's IP."
+    description = "Nagios web dashboard only from the administrator IP."
     from_port   = 80
     to_port     = 80
     protocol    = "tcp"

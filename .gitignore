@@ -222,3 +222,19 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 vault.yml
+
+# TripMate DevOps / Secrets
+Backend/.env
+DevOps/ansible/inventory.ini
+DevOps/ansible/group_vars/all/vault.yml
+
+# Terraform local data and secrets
+DevOps/terraform/aws/.terraform/
+DevOps/terraform/aws/*.tfstate
+DevOps/terraform/aws/*.tfstate.*
+DevOps/terraform/aws/terraform.tfvars
+DevOps/terraform/aws/terraform.tfvars.json
+DevOps/terraform/aws/crash.log
+
+# Ansible generated files
+*.retry
