@@ -38,6 +38,10 @@ resource "aws_instance" "app" {
     Role    = "application"
     Project = var.project_name
   }
+
+  lifecycle {
+    ignore_changes = [ami]
+  }
 }
 
 # A stable public IP is useful for Render's PostgreSQL IP allow list.
@@ -77,5 +81,9 @@ resource "aws_instance" "nagios" {
     Name    = "${var.project_name}-nagios-server"
     Role    = "monitoring"
     Project = var.project_name
+  }
+
+  lifecycle {
+    ignore_changes = [ami]
   }
 }
